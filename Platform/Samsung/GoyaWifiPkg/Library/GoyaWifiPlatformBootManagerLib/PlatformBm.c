@@ -1003,6 +1003,12 @@ PlatformBootManagerAfterConsole (
   FirmwareVerLength = StrLen (PcdGetPtr (PcdFirmwareVersionString));
 
   //
+  // goyawifi: started by S-Boot only because a charger was plugged in ->
+  // charging screen; returns when Power is held (or powers off when unplugged).
+  //
+  GoyaChargeMode ();
+
+  //
   // Show the splash screen.
   //
   Status = BootLogoEnableLogo ();
