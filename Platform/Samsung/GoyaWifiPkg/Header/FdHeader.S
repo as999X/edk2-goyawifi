@@ -56,6 +56,40 @@ copy:
 	isb
 
 enter:
+	/*
+	 * Keep S-Boot's ATAG list (r2) for later: the boot manager reads the
+	 * command line from it to see whether S-Boot started us because a
+	 * charger was plugged in (lpcharge=1 / androidboot.mode=charger /
+	 * lpm_boot=1). Copied to FD_BASE + 0x808 (2040 bytes); FD_BASE + 0x800
+	 * gets 'ATAG' last, FD_BASE + 0x804 the original pointer. The FD region
+	 * stays reserved in the UEFI memory map. r0-r2 are not touched.
+	 */
+	ldr	r4, =(FD_BASE + 0x800)
+	mov	r6, #0
+	str	r6, [r4]
+	tst	r2, #3
+	bne	go
+	cmp	r2, #0x100
+	blo	go
+	ldr	r7, =0x3FFFF000
+	cmp	r2, r7
+	bhs	go
+	ldr	r7, [r2, #4]		/* first tag must be ATAG_CORE */
+	ldr	r8, =0x54410001
+	cmp	r7, r8
+	bne	go
+	str	r2, [r4, #4]
+	add	r9, r4, #8
+	mov	r10, r2
+	mov	r6, #0x7F8
+acopy:
+	ldr	r7, [r10], #4
+	str	r7, [r9], #4
+	subs	r6, r6, #4
+	bne	acopy
+	ldr	r5, =0x47415441		/* 'ATAG' */
+	str	r5, [r4]
+go:
 	ldr	pc, =(FD_BASE + 0x1000)
 
 	.ltorg

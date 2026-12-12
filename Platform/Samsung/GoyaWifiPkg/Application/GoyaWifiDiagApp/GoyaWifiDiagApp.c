@@ -37,6 +37,7 @@
 #include <Protocol/Cpu.h>
 #include <Protocol/GraphicsOutput.h>
 #include <Pxa988.h>
+#include <GoyaAtags.h>
 
 #define GICD_CTLR    0x000
 #define GICD_TYPER   0x004
@@ -436,6 +437,14 @@ ShowPmic (
   Print (L"PMIC  88PM822 chip id 0x%02x, STATUS_1 0x%02x (onkey %s), LDO_ENA1_1 0x%02x\n", Id, Sts,
          (Sts & PM800_ONKEY_STS) ? L"down" : L"up", Ldo);
   Print (L"      microSD supplies: LDO4 %s, LDO5 %s\n", (Ldo & PM800_LDO4_EN) ? L"on" : L"off", (Ldo & PM800_LDO5_EN) ? L"on" : L"off");
+  {
+    UINT8        Log = 0;
+    CONST CHAR8  *Cmd = GoyaSbootCmdline ();
+
+    Pm822Read (PM822_I2C_ADDR, 0x10, &Log);
+    Print (L"      POWER_UP_LOG 0x%02x; charger start from S-Boot: %s\n", Log, GoyaSbootChargerStart () ? L"yes" : L"no");
+    Print (L"S-Boot cmdline: %a\n", Cmd != NULL ? Cmd : "(no ATAG list saved)");
+  }
 }
 
 STATIC

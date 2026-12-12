@@ -26,6 +26,7 @@
   BaseMemoryLib
   DebugLib
   IoLib
+  Pm822Lib
   PrintLib
   TimerLib
   UefiBootServicesTableLib

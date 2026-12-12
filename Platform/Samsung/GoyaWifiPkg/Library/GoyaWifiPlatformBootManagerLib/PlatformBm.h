@@ -50,4 +50,10 @@ DisableQuietBoot (
   VOID
   );
 
+/** Charging screen when S-Boot started the tablet for a charger (ChargeMode.c). */
+VOID
+GoyaChargeMode (
+  VOID
+  );
+
 #endif // PLATFORM_BM_H_
